@@ -1,6 +1,6 @@
-=== Website Feedback Widget – Visual Feedback, Bug Reporting & Content Reviews Made Simple ===
+=== Spotfix – Website Feedback, Content Reviews, Comments & Chat === 
 Contributors: cleantalk, glomberg, alexandergull, sergefcleantalk, antonv1
-Tags: feedback, website feedback, client feedback, bug reporting, visual feedback
+Tags: comments, widget, reviews, chat, contact form
 Requires at least: 5.0
 Tested up to: 7.1.2
 Stable tag: 1.0.5
@@ -9,10 +9,11 @@ License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
 
-Turn website feedback into action! Users drop visual feedback right on the page, and you receive it instantly as structured tasks.
-
+Let visitors highlight text or page elements to report typos, ask questions, flag bugs, leave comments, and chat with you on the page.
 
 == Description ==
+
+Let visitors highlight text or page elements to report typos, ask questions, flag bugs, leave comments, and chat with you on the page.
 
 = Collect contextual website feedback directly on your pages =  
 **Spotfix** makes it effortless both to submit visual feedback and to act on it: visitors highlight any element and leave a comment in seconds, while you manage every submission as a structured task in one workspace. 
