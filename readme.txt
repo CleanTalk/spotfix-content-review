@@ -1,6 +1,6 @@
-=== Spotfix – Website Feedback, Content Reviews, Comments & Chat === 
+=== Spotfix – Report Website Errors, Typos & Public Chat === 
 Contributors: cleantalk, glomberg, alexandergull, sergefcleantalk, antonv1
-Tags: comments, widget, reviews, chat, contact form
+Tags: comments, widget, reviews, chat, error 
 Requires at least: 5.0
 Tested up to: 7.1.2
 Stable tag: 1.0.5
@@ -9,20 +9,19 @@ License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
 
-Let visitors highlight text or page elements to report typos, ask questions, flag bugs, leave comments, and chat with you on the page.
+Let visitors report website typos, errors, and bugs through public chats. Discuss issues and track fixes with doBoard.
 
 == Description ==
 
-Let visitors highlight text or page elements to report typos, ask questions, flag bugs, leave comments, and chat with you on the page.
+Let visitors report website typos, errors, and bugs through public chats. Discuss issues and track fixes with doBoard.
 
-= Collect contextual website feedback directly on your pages =  
-**Spotfix** makes it effortless both to submit visual feedback and to act on it: visitors highlight any element and leave a comment in seconds, while you manage every submission as a structured task in one workspace. 
-No chasing emails, no lost context.
+= Collect contextual website reports directly on your pages =  
+**Spotfix** makes it effortless both to submit visual reports and to act on it: visitors highlight any element and leave a comment in seconds, while you manage every submission as a structured task in one workspace. No chasing emails, no lost context.
 
 = What This Website Feedback Widget Does = 
-Spotfix is a lightweight on-page widget for website feedback and website annotation. It enables contextual visual feedback collection: users (all visitors, or your team members and clients only) highlight any element on your site to leave comments, report bugs, or request changes. Every submission appears as a structured task in your workspace.
+Spotfix is a lightweight on-page widget for website reports and website annotation. It enables contextual visual reports collection: users (all visitors, or your team members and clients only) highlight any element on your site to leave comments, report errors, or request changes. Every submission appears as a structured task in your workspace.
 
-Collect website feedback directly on your pages. Visualize and manage visitor feedback in context, right on your site. Let visitors or clients highlight content, report bugs, request edits, and leave comments.
+Collect website reports directly on your pages. Visualize and manage visitor report in context, right on your site. Let visitors or clients highlight content, report bugs, request edits, and leave comments.
 
 https://www.youtube.com/watch?v=73wfU9KCeG8
 
@@ -34,13 +33,13 @@ https://www.youtube.com/watch?v=73wfU9KCeG8
 User selects any text or element on your page. A pop-up window appears.
 
 **2. Submit**
-The user submits a Spot — a bug report, fix request, website annotation or just any comment tied to that exact webpage. Submitting a Spot takes less than 10 seconds. The widget automatically fills the title using the highlighted text or an image’s Title/Alt attribute. The visitor adds a short message, optionally includes their name and email, while the page URL and element reference are captured automatically.Screenshots or files can be attached for additional context.
+The user submits a Spot — a error or typo report, fix request, website annotation or just any comment tied to that exact webpage. Submitting a Spot takes less than 10 seconds. The widget automatically fills the title using the highlighted text or an image’s Title/Alt attribute. The visitor adds a short message, optionally includes their name and email, while the page URL and element reference are captured automatically.Screenshots or files can be attached for additional context.
 
 **3. Resolve** 
-When a Spot is submitted,the feedback instantly appears in two places:
+When a Spot is submitted, the report instantly appears in two places:
 
 * In the widget's on-page list, where visitors can follow progress in real time and reply in "chat next to element" mode. 
-* In your doBoard - our lightweight project management software - workspace. From there, you can label and organize feedback your way: assign items to team members, set priorities and due dates, discuss details in comments, and mark tasks as done.
+* In your doBoard - our lightweight project management software - workspace. From there, you can label and organize reports your way: assign items to team members, set priorities and due dates, discuss details in comments, and mark tasks as done.
 
 **You can reply to Spots from doBoard or directly within the widget.** Within the widget, conversations appear as a chat thread with visible progress and status updates. If the visitor provided an email address, they’ll be automatically notified when you reply.
 
