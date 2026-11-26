@@ -59,7 +59,10 @@ class Spotfix_Public {
 			$widget_url,
 			array(),
 			SPOTFIX_VERSION,
-			true
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
 		);
 
 		wp_localize_script(
