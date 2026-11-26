@@ -3,7 +3,7 @@ Contributors: cleantalk, glomberg, alexandergull, sergefcleantalk, antonv1
 Tags: comments, widget, reviews, chat, error 
 Requires at least: 5.0
 Tested up to: 7.1.2
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 Requires PHP: 7.2
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
@@ -183,6 +183,9 @@ A contact form collects general messages. Spotfix collects page-specific feedbac
 5. JavaScript code to activate widget on a website.
 
 == Changelog ==
+= 1.0.6 =
+* Upd. EnqueueScript. Non-blocking bundle loading
+
 = 1.0.5 =
 Mod. Api. Sending a new field lead_source
 
