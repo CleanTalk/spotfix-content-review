@@ -56,12 +56,13 @@
 		});
 
 		const setupButton = $('#spotfix-create-account');
+		const signIn = $('#spotfix-existing-account');
 		const passwordInput = $('#spotfix-setup-password');
 		const setupSpinner = $('#spotfix-create-spinner');
 		const setupMessage = $('#spotfix-setup-message');
 
-		function showSetupMessage(text, success) {
-			const notice = $('<div>').addClass('notice inline ' + (success ? 'notice-success' : 'notice-error'));
+		function showSetupMessage(text, status) {
+			const notice = $('<div>').addClass('notice inline notice-' + status);
 			notice.append($('<p>').text(text));
 			setupMessage.empty().append(notice);
 		}
@@ -78,7 +79,13 @@
 				return;
 			}
 
-			const password = passwordInput.val();
+			const requestData = {
+				action: 'spotfix_create_account',
+				nonce: spotfixAdmin.nonceCreateAccount
+			};
+			if (signIn.is(':visible') && passwordInput.val()) {
+				requestData.password = passwordInput.val();
+			}
 			setupButton.prop('disabled', true);
 			passwordInput.prop('disabled', true).val('');
 			setupSpinner.addClass('is-active');
@@ -88,28 +95,30 @@
 			$.ajax({
 				url: spotfixAdmin.ajaxUrl,
 				type: 'POST',
-				data: {
-					action: 'spotfix_create_account',
-					nonce: spotfixAdmin.nonceCreateAccount,
-					password: password
-				},
+				data: requestData,
 				success: function(response) {
 					if (response.success) {
 						completed = true;
-						showSetupMessage(response.data.message, true);
+						showSetupMessage(response.data.message, 'success');
 						window.location.reload();
+					} else if (response.data?.code === 'sign_in_required') {
+						signIn.prop('hidden', false);
+						showSetupMessage(response.data.error, 'info');
 					} else {
-						showSetupMessage(response.data?.error || spotfixAdmin.setupError, false);
+						showSetupMessage(response.data?.error || spotfixAdmin.setupError, 'error');
 					}
 				},
 				error: function() {
-					showSetupMessage(spotfixAdmin.setupError, false);
+					showSetupMessage(spotfixAdmin.setupError, 'error');
 				},
 				complete: function() {
 					setupSpinner.removeClass('is-active');
 					if (!completed) {
 						setupButton.prop('disabled', false);
-						passwordInput.prop('disabled', false).trigger('focus');
+						passwordInput.prop('disabled', false);
+						if (signIn.is(':visible')) {
+							passwordInput.trigger('focus');
+						}
 					}
 				}
 			});

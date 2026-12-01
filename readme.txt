@@ -88,7 +88,7 @@ Open the widget to everyone and turn visitors into quality testers. Every bug re
 
 == External services ==
 
-Automatic Setup sends the WordPress administration email and the password entered by the administrator to api.doboard.com to sign in or register and provision a doBoard organization and project. The plugin does not store the password in WordPress.
+Automatic Setup sends the WordPress administration email to api.cleantalk.org for registration and connects to api.doboard.com to provision an organization and project. If the email already belongs to an account, the administrator can sign in through api.doboard.com using the existing password. The plugin does not store the password in WordPress.
 
 The widget uses JavaScript hosted on spotfix.doboard.com and connects to doBoard and CleanTalk APIs to display reports and comments. The widget sends user-generated content and any credentials provided by visitors. These services are provided by CleanTalk Inc, [Privacy Policy](https://doboard.com/privacy-policy).
 

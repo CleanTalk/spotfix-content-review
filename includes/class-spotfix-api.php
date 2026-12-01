@@ -8,8 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class Spotfix_API {
-	const DOBOARD_API_URL = 'https://api.doboard.com/';
-	const OPTION_NAME    = 'spotfix_api_data';
+	const CLEANTALK_API_URL = 'https://api.cleantalk.org/';
+	const DOBOARD_API_URL   = 'https://api.doboard.com/';
+	const OPTION_NAME      = 'spotfix_api_data';
 
 	/**
 	 * Load wizard state, including options stored by earlier versions.
@@ -31,7 +32,7 @@ class Spotfix_API {
 	/**
 	 * Configure one doBoard organization and project for this site.
 	 *
-	 * @param string $password The administrator's chosen or existing doBoard password.
+	 * @param string $password The password, when signing in to an existing account.
 	 * @return true|WP_Error
 	 */
 	public static function setup( $password ) {
@@ -78,13 +79,12 @@ class Spotfix_API {
 		}
 
 		if ( empty( $data['session_id'] ) ) {
-			if ( '' === $password ) {
-				return new WP_Error( 'missing_password', __( 'Enter a password to continue Spotfix setup.', 'spotfix-content-review' ) );
-			}
-
-			$login = self::register_or_sign_in( $email, $password );
+			$login = self::register_or_sign_in( $data, $email, $password );
 			if ( is_wp_error( $login ) ) {
 				return $login;
+			}
+			if ( empty( $login['session_id'] ) ) {
+				return new WP_Error( 'missing_session', __( 'doBoard did not open a session. Please try again.', 'spotfix-content-review' ) );
 			}
 
 			$data['session_id']         = $login['session_id'];
@@ -98,39 +98,52 @@ class Spotfix_API {
 		if ( is_wp_error( $result ) && 'doboard_unauthorized' === $result->get_error_code() ) {
 			$data['session_id'] = '';
 			update_option( self::OPTION_NAME, $data, false );
-			return new WP_Error( 'session_expired', __( 'The doBoard session expired. Enter your password and try again.', 'spotfix-content-review' ) );
+			return new WP_Error( 'session_expired', __( 'The doBoard session expired. Please try setup again.', 'spotfix-content-review' ) );
 		}
 
 		return $result;
 	}
 
-	private static function register_or_sign_in( $email, $password ) {
-		$credentials = array(
-			'email'    => $email,
-			'password' => $password,
-		);
-		$result = self::request( 'user_registration', array_merge( $credentials, array(
-			'registration_version' => 2,
-			'lead_source'          => 'sfpl_wizard_auto',
-		) ) );
-		if ( is_wp_error( $result ) ) {
-			return $result;
+	private static function register_or_sign_in( &$data, $email, $password ) {
+		if ( '' !== $password ) {
+			$login = self::request( 'user_authorize', array( 'email' => $email, 'password' => $password ) );
+			return is_wp_error( $login ) && 'doboard_unauthorized' === $login->get_error_code()
+				? new WP_Error( 'sign_in_failed', __( 'Check your CleanTalk or doBoard password and try again.', 'spotfix-content-review' ) )
+				: $login;
 		}
 
-		if ( 'sign_in' === ( $result['next_action'] ?? '' ) ) {
-			$result = self::request( 'user_authorize', $credentials );
+		if ( empty( $data['user_token'] ) ) {
+			$result = self::request( '', array(
+				'method_name'  => 'get_api_key',
+				'email'        => $email,
+				'product_name' => 'doboard',
+				'lead_source'  => 'sfpl_wizard_auto',
+			), self::CLEANTALK_API_URL );
 			if ( is_wp_error( $result ) ) {
-				return new WP_Error( 'sign_in_failed', __( 'An account already exists. Check your CleanTalk or doBoard password and try again.', 'spotfix-content-review' ) );
+				return $result;
 			}
-		} elseif ( 'create_account' !== ( $result['next_action'] ?? '' ) ) {
-			return new WP_Error( 'invalid_registration', __( 'doBoard returned an unexpected registration response.', 'spotfix-content-review' ) );
+			if ( ! empty( $result['account_exists'] ) ) {
+				return self::sign_in_required();
+			}
+			if ( empty( $result['user_token'] ) ) {
+				return new WP_Error( 'missing_user_token', __( 'CleanTalk did not return a registration token. Please try again.', 'spotfix-content-review' ) );
+			}
+
+			// Save the token before authorization so a retry can continue after registration.
+			$data['user_token'] = $result['user_token'];
+			if ( ! update_option( self::OPTION_NAME, $data, false ) ) {
+				return new WP_Error( 'save_failed', __( 'Could not save your Spotfix setup progress. Please try again.', 'spotfix-content-review' ) );
+			}
 		}
 
-		if ( empty( $result['session_id'] ) || empty( $result['user_id'] ) ) {
-			return new WP_Error( 'missing_session', __( 'doBoard did not open a session. Check your credentials and try again.', 'spotfix-content-review' ) );
-		}
+		$login = self::request( 'user_authorize', array( 'user_token' => $data['user_token'] ) );
+		return is_wp_error( $login ) && 'doboard_unauthorized' === $login->get_error_code()
+			? self::sign_in_required()
+			: $login;
+	}
 
-		return $result;
+	private static function sign_in_required() {
+		return new WP_Error( 'sign_in_required', __( 'Sign in to your existing CleanTalk or doBoard account to continue.', 'spotfix-content-review' ) );
 	}
 
 	private static function configure( &$data ) {
@@ -177,6 +190,7 @@ class Spotfix_API {
 		}
 
 		$data['session_id'] = '';
+		$data['user_token'] = '';
 		update_option( self::OPTION_NAME, $data, false );
 		return true;
 	}
@@ -233,8 +247,8 @@ class Spotfix_API {
 			: $project;
 	}
 
-	private static function request( $endpoint, $body ) {
-		$response = wp_remote_post( self::DOBOARD_API_URL . $endpoint, array(
+	private static function request( $endpoint, $body, $base_url = self::DOBOARD_API_URL ) {
+		$response = wp_remote_post( $base_url . $endpoint, array(
 			'timeout'     => 30,
 			'redirection' => 0,
 			'body'        => $body,
@@ -248,7 +262,7 @@ class Spotfix_API {
 		$data    = $json['data'] ?? array();
 		$error   = (int) ( $json['error_no'] ?? 0 );
 		$message = $json['error_message'] ?? $json['error'] ?? $data['operation_message'] ?? '';
-		if ( $error === 1405 ) {
+		if ( 'account_add' === $endpoint && 1405 === $error ) {
 			return new WP_Error( 'organization_busy', __( 'doBoard is still creating the organization. Please try again in a moment.', 'spotfix-content-review' ) );
 		}
 		if ( $status === 401 || $error === 401 ) {

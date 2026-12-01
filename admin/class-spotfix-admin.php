@@ -143,13 +143,12 @@ class Spotfix_Admin {
 				);
 				?>
 			</p>
-			<p>
-				<label for="spotfix-setup-password"><?php esc_html_e( 'doBoard password', 'spotfix-content-review' ); ?></label>
-				<input type="password" id="spotfix-setup-password" autocomplete="current-password" aria-describedby="spotfix-password-help">
-			</p>
-			<p class="description" id="spotfix-password-help">
-				<?php esc_html_e( 'Use your existing CleanTalk or doBoard password, or choose a password for a new account.', 'spotfix-content-review' ); ?>
-			</p>
+			<div id="spotfix-existing-account" hidden>
+				<p>
+					<label for="spotfix-setup-password"><?php esc_html_e( 'CleanTalk or doBoard password', 'spotfix-content-review' ); ?></label>
+					<input type="password" id="spotfix-setup-password" autocomplete="current-password" aria-describedby="spotfix-setup-message">
+				</p>
+			</div>
 			<p>
 				<button type="button" id="spotfix-create-account" class="button button-primary">
 					<?php esc_html_e( 'Get the code', 'spotfix-content-review' ); ?>
@@ -383,7 +382,10 @@ class Spotfix_Admin {
 		$password = isset( $_POST['password'] ) && is_string( $_POST['password'] ) ? wp_unslash( $_POST['password'] ) : '';
 		$result   = Spotfix_API::setup( $password );
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( array( 'error' => $result->get_error_message() ) );
+			wp_send_json_error( array(
+				'code'  => $result->get_error_code(),
+				'error' => $result->get_error_message(),
+			) );
 		}
 
 		$settings     = get_option( 'spotfix_settings', array() );
