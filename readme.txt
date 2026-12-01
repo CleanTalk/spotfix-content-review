@@ -88,11 +88,9 @@ Open the widget to everyone and turn visitors into quality testers. Every bug re
 
 == External services ==
 
-This plugin connects to the following APIs — api.doboard.com, api.cleantalk.org, and spotfix.doboard.com — to collect data about open spots and comments for the website and the currently viewed page. This data is displayed in the widget and helps visitors communicate about existing spots and submit new ones. The plugin sends user-generated content, as well as an email address and password (if provided), to the API. It uses JavaScript hosted on spotfix.doboard.com to display the widget to website visitors. This service is provided by CleanTalk Inc, [Privacy Policy](https://doboard.com/privacy-policy).
+Automatic Setup sends the WordPress administration email and the password entered by the administrator to api.doboard.com to sign in or register and provision a doBoard organization and project. The plugin does not store the password in WordPress.
 
-== External services ==
-
-This plugin connects to the following APIs — api.doboard.com, api.cleantalk.org, and spotfix.doboard.com — to collect data about open spots and comments for the website and the currently viewed page. This data is displayed in the widget and helps visitors communicate about existing spots and submit new ones. The plugin sends user-generated content, as well as an email address and password (if provided), to the API. It uses JavaScript hosted on spotfix.doboard.com to display the widget to website visitors. This service is provided by CleanTalk Inc, [Privacy Policy](https://doboard.com/privacy-policy).
+The widget uses JavaScript hosted on spotfix.doboard.com and connects to doBoard and CleanTalk APIs to display reports and comments. The widget sends user-generated content and any credentials provided by visitors. These services are provided by CleanTalk Inc, [Privacy Policy](https://doboard.com/privacy-policy).
 
 == Installation ==
 

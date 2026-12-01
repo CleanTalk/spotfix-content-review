@@ -69,9 +69,9 @@ class Spotfix_Status_Checker {
      */
     private static function checkHomePage($script_url)
     {
-        $home_url_https = home_url('/', 'https');
+        $home_url = home_url( '/' );
 
-        $response = wp_remote_get($home_url_https, array(
+        $response = wp_remote_get($home_url, array(
             'timeout' => 30,
             'redirection' => 5,
             'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
