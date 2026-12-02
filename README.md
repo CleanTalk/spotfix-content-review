@@ -44,16 +44,12 @@ Spotfix turns proofreading and feedback into structured, actionable improvements
 
 ### What should I do next?
 
-- Go to [doboard.com](https://doboard.com/?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction) → Account → ANY_PROJECT → Settings → Spotfix. Don't have a doBoard account yet? Signup here: [doboard.com/signup](https://doboard.com/signup?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction)
-- Copy the code and paste it into the area above.
-- Click Save settings.
-- You should see the status "Spotfix is online." Congratulations!
-- Go to your home page.
-- Select (mark) any text or image on the page.
-- Click the Review content button in the bottom-right corner.
-- Post your first spot!
-- Find the task created from the spot in doboard.com → Account → ANY_PROJECT.
-- Done!
+1. In **Settings > Spotfix**, click **Get the code** under **Automatic Setup**. If prompted, enter your existing CleanTalk or doBoard password and click **Get the code** again. Spotfix saves the widget code without waiting for email confirmation.
+2. Open your site's home page and select the text or image you want to report.
+3. Open the Spotfix widget. In **Report an issue**, add a description and submit your report. If the widget is visible to everyone, you can report as a guest.
+4. Check **All spots** in the widget and find the matching task in your doBoard project.
+
+If you already have a doBoard project, you can copy its widget code from **Settings > Spotfix** in doBoard. Paste it into **Frontend code** in WordPress and click **Save Settings**.
 
 ## Frequently Asked Questions
 

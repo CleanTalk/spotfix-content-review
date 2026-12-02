@@ -164,35 +164,20 @@ class Spotfix_Admin {
 		<?php if ( empty( $code ) ) : ?>
 			<div class="spotfix-instructions-section" style="margin-top: 20px; padding: 20px; background: #f9f9f9; border-left: 4px solid #2271b1;">
 				<h3 style="margin-top: 0;"><?php esc_html_e( 'What should I do next?', 'spotfix-content-review' ); ?></h3>
-				<ul style="list-style-type: disc; margin-left: 20px;">
-					<li><?php
-						echo wp_kses_post(
-							sprintf(
-								/* translators: %1$s: Link to doboard, %2$s: Link to signup */
-								__( 'Go to %1$s → Account → ANY_PROJECT → Settings → Spotfix. Don\'t have a doBoard account yet? %2$s', 'spotfix-content-review' ),
-								'<a href="https://doboard.com/?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction" target="_blank" rel="noopener noreferrer">doboard.com</a>',
-								'<a href="https://doboard.com/signup?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction" target="_blank" rel="noopener noreferrer">Signup here</a>'
-							)
-						);
-					?></li>
-					<li><?php esc_html_e( 'Copy the code and paste it into the area above.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Click Save settings.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'You should see the status "Spotfix is online." Congratulations!', 'spotfix-content-review' ); ?></li>
-					<li><?php
-						echo wp_kses_post(
-							sprintf(
-								/* translators: %s: Link to home page */
-								__( 'Go to the %s', 'spotfix-content-review' ),
-								'<a href="' . esc_url( home_url() ) . '" target="_blank" rel="noopener noreferrer">home page</a>'
-							)
-						);
-					?></li>
-					<li><?php esc_html_e( 'Select (mark) any text or image on the page.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Click the Review content button in the bottom-right corner.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Post your first spot!', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Find the task created from the spot in doboard.com → Account → ANY_PROJECT.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Done!', 'spotfix-content-review' ); ?></li>
-				</ul>
+				<ol>
+					<li><?php esc_html_e( 'Click Get the code under Automatic Setup.', 'spotfix-content-review' ); ?></li>
+					<li><?php esc_html_e( 'If prompted, enter your existing CleanTalk or doBoard password and click Get the code again.', 'spotfix-content-review' ); ?></li>
+				</ol>
+				<p><?php esc_html_e( 'Spotfix saves the widget code without waiting for email confirmation.', 'spotfix-content-review' ); ?></p>
+				<p><?php
+					echo wp_kses_post(
+						sprintf(
+							/* translators: %s: Link to doBoard. */
+							__( 'If you already have a project in %s, open its Settings → Spotfix and copy the widget code. Paste it into Frontend code above and click Save Settings.', 'spotfix-content-review' ),
+							'<a href="https://doboard.com/?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction" target="_blank" rel="noopener noreferrer">doBoard</a>'
+						)
+					);
+				?></p>
 			</div>
 		<?php endif; ?>
 		<?php
@@ -235,22 +220,19 @@ class Spotfix_Admin {
 		<?php if ( ! empty( $code ) && $status === 'online' ) : ?>
 			<div class="spotfix-instructions-section" style="margin-top: 20px; padding: 20px; background: #f0f6fc; border-left: 4px solid #2271b1;">
 				<h3 style="margin-top: 0;"><?php esc_html_e( 'What should I do next?', 'spotfix-content-review' ); ?></h3>
-				<ul style="list-style-type: disc; margin-left: 20px;">
+				<ol>
 					<li><?php
 						echo wp_kses_post(
 							sprintf(
-								/* translators: %s: Link to home page */
-								__( 'Go to the %s', 'spotfix-content-review' ),
-								'<a href="' . esc_url( home_url() ) . '" target="_blank" rel="noopener noreferrer">home page</a>'
+								/* translators: %s: Link to the home page. */
+								__( 'Open your %s and select the text or image you want to report.', 'spotfix-content-review' ),
+								'<a href="' . esc_url( home_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'home page', 'spotfix-content-review' ) . '</a>'
 							)
 						);
 					?></li>
-					<li><?php esc_html_e( 'Select (mark) any text or image on the page.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Click the Review content button in the bottom-right corner.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Post your first spot!', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Find the task created from the spot in doboard.com → Account → ANY_PROJECT.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Done!', 'spotfix-content-review' ); ?></li>
-				</ul>
+					<li><?php esc_html_e( 'Open the Spotfix widget. In Report an issue, add a description and submit your report. If the widget is visible to everyone, you can report as a guest.', 'spotfix-content-review' ); ?></li>
+					<li><?php esc_html_e( 'Check All spots in the widget and find the matching task in your doBoard project.', 'spotfix-content-review' ); ?></li>
+				</ol>
 			</div>
 		<?php endif; ?>
 		<?php
