@@ -93,7 +93,7 @@ The widget is visible only on public pages of WordPress.
 
 - **WordPress:** 5.0 or higher
 - **PHP:** 7.2 or higher
-- **Tested up to:** WordPress 6.4
+- **Tested up to:** WordPress 7.2
 
 ## License
 
