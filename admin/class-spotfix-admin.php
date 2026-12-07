@@ -99,12 +99,15 @@ class Spotfix_Admin {
 		}
 
 		// Check status when code is saved
+		$current_settings = get_option( 'spotfix_settings', array() );
 		if ( isset( $sanitized['code'] ) ) {
-			$status_check = Spotfix_Status_Checker::check_status( $sanitized['code'] );
+			$check_home_page = $sanitized['code'] === ( $current_settings['code'] ?? '' )
+				&& 'everyone' === ( $current_settings['visibility'] ?? 'everyone' )
+				&& 'everyone' === ( $sanitized['visibility'] ?? 'everyone' );
+			$status_check = Spotfix_Status_Checker::check_status( $sanitized['code'], $check_home_page );
 			$sanitized['status'] = $status_check['status'];
 			$sanitized['error'] = $status_check['error'];
 		} else {
-			$current_settings = get_option( 'spotfix_settings', array() );
 			$sanitized['status'] = isset( $current_settings['status'] ) ? $current_settings['status'] : 'offline';
 			$sanitized['error'] = isset( $current_settings['error'] ) ? $current_settings['error'] : '';
 		}
@@ -340,7 +343,7 @@ class Spotfix_Admin {
 		$settings = get_option( 'spotfix_settings', array() );
 		$code = isset( $settings['code'] ) ? $settings['code'] : '';
 
-		$status_check = Spotfix_Status_Checker::check_status( $code );
+		$status_check = Spotfix_Status_Checker::check_status( $code, 'everyone' === ( $settings['visibility'] ?? 'everyone' ) );
 
 		// Update settings with new status
 		$settings['status'] = $status_check['status'];
@@ -371,7 +374,7 @@ class Spotfix_Admin {
 		}
 
 		$settings     = get_option( 'spotfix_settings', array() );
-		$status_check = Spotfix_Status_Checker::check_status( $settings['code'] ?? '' );
+		$status_check = Spotfix_Status_Checker::check_status( $settings['code'] ?? '', 'everyone' === ( $settings['visibility'] ?? 'everyone' ) );
 		$settings['status'] = $status_check['status'];
 		$settings['error']  = $status_check['error'];
 		update_option( 'spotfix_settings', $settings );

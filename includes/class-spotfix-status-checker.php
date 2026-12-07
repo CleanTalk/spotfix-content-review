@@ -6,8 +6,11 @@ class Spotfix_Status_Checker {
 
 	/**
 	 * Check if Spotfix is online by validating the code.
+	 *
+	 * @param string $code Widget code.
+	 * @param bool   $check_home_page Whether the widget should already appear on the public homepage.
 	 */
-	public static function check_status( $code ) {
+	public static function check_status( $code, $check_home_page = true ) {
 		if ( empty( $code ) ) {
 			return array(
 				'status' => 'offline',
@@ -47,12 +50,12 @@ class Spotfix_Status_Checker {
 			);
 		}
 
-        if ( self::checkHomePage($script_url) ) {
-            return array(
-                'status' => 'offline',
-                'error' => __( 'Spotfix script not found on home page.', 'spotfix-content-review' )
-            );
-        }
+		if ( $check_home_page && self::is_script_missing_from_home_page( $script_url ) ) {
+			return array(
+				'status' => 'offline',
+				'error' => __( 'Spotfix script not found on home page.', 'spotfix-content-review' )
+			);
+		}
 
 		// Additional validation: try to verify project/account exists
 		// This is a simplified check - in production you might want to call an API endpoint
@@ -62,38 +65,24 @@ class Spotfix_Status_Checker {
 		);
 	}
 
-    /**
-     * Check homepage to be sure that script url exists in the page code.
-     * @param $script_url
-     * @return bool
-     */
-    private static function checkHomePage($script_url)
-    {
-        $home_url = home_url( '/' );
+	/**
+	 * Report a missing script only after retrieving the homepage successfully.
+	 */
+	private static function is_script_missing_from_home_page( $script_url ) {
+		$response = wp_remote_get( home_url( '/' ), array(
+			'timeout'     => 30,
+			'redirection' => 5,
+			'user-agent'  => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+			'sslverify'   => false,
+		) );
 
-        $response = wp_remote_get($home_url, array(
-            'timeout' => 30,
-            'redirection' => 5,
-            'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            'sslverify' => false
-        ));
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return false;
+		}
 
-        if (is_wp_error($response)) {
-            // check is unavailable, return true
-            return true;
-        }
-
-        $http_code = wp_remote_retrieve_response_code($response);
-
-        if ($http_code === 200) {
-            $html = wp_remote_retrieve_body($response);
-            if (is_string($html) && !empty($html) && strpos($html, $script_url) !== false) {
-                return true;
-            }
-        }
-
-        return false;
-    }
+		$html = wp_remote_retrieve_body( $response );
+		return is_string( $html ) && false === strpos( html_entity_decode( $html, ENT_QUOTES, 'UTF-8' ), $script_url );
+	}
 
     /**
      * Extract and sanitize query from provided code. Apply esc_js for every required param.
