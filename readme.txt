@@ -88,11 +88,9 @@ Open the widget to everyone and turn visitors into quality testers. Every bug re
 
 == External services ==
 
-This plugin connects to the following APIs — api.doboard.com, api.cleantalk.org, and spotfix.doboard.com — to collect data about open spots and comments for the website and the currently viewed page. This data is displayed in the widget and helps visitors communicate about existing spots and submit new ones. The plugin sends user-generated content, as well as an email address and password (if provided), to the API. It uses JavaScript hosted on spotfix.doboard.com to display the widget to website visitors. This service is provided by CleanTalk Inc, [Privacy Policy](https://doboard.com/privacy-policy).
+Automatic Setup sends the WordPress administration email to api.cleantalk.org for registration and connects to api.doboard.com to provision an organization and project. If the email already belongs to an account, the administrator can sign in through api.doboard.com using the existing password. The plugin does not store the password in WordPress.
 
-== External services ==
-
-This plugin connects to the following APIs — api.doboard.com, api.cleantalk.org, and spotfix.doboard.com — to collect data about open spots and comments for the website and the currently viewed page. This data is displayed in the widget and helps visitors communicate about existing spots and submit new ones. The plugin sends user-generated content, as well as an email address and password (if provided), to the API. It uses JavaScript hosted on spotfix.doboard.com to display the widget to website visitors. This service is provided by CleanTalk Inc, [Privacy Policy](https://doboard.com/privacy-policy).
+The widget uses JavaScript hosted on spotfix.doboard.com and connects to doBoard and CleanTalk APIs to display reports and comments. The widget sends user-generated content and any credentials provided by visitors. These services are provided by CleanTalk Inc, [Privacy Policy](https://doboard.com/privacy-policy).
 
 == Installation ==
 
@@ -102,17 +100,12 @@ This plugin connects to the following APIs — api.doboard.com, api.cleantalk.or
 
 What should I do next?
 
-* Go to [doboard.com](https://doboard.com/?utm_source=spotfix-plugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction)  → Account → ANY_PROJECT → Settings → Spotfix. Don't have a doBoard account yet? Signup here:[doboard.com/signup](https://doboard.com/signup?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction)
-* Copy the code and paste it into the area above.
-* Click Save settings.
-* You should see the status "Spotfix is online." Congratulations!
-* Go to your home page.
-* Select (mark) any text or image on the page.
-* Click the Review content button in the bottom-right corner.
-* Post your first spot!
-* Find the task created from the spot in doboard.com → Account → ANY_PROJECT.
+1. In **Settings > Spotfix**, click **Get the code** under **Automatic Setup**. If prompted, enter your existing CleanTalk or doBoard password and click **Get the code** again. Spotfix saves the widget code without waiting for email confirmation.
+2. Open your site's home page and select the text or image you want to report.
+3. Open the Spotfix widget. In **Report an issue**, add a description and submit your report. If the widget is visible to everyone, you can report as a guest.
+4. Check **All spots** in the widget and find the matching task in your doBoard project.
 
-Done!
+If you already have a doBoard project, you can copy its widget code from **Settings > Spotfix** in doBoard. Paste it into **Frontend code** in WordPress and click **Save Settings**.
 
 == Frequently Asked Questions ==
 

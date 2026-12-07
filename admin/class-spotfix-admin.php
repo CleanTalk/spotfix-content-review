@@ -20,12 +20,13 @@ class Spotfix_Admin {
 	public function enqueue_scripts() {
 		$screen = get_current_screen();
 		if ( $screen->id === 'settings_page_spotfix-settings' ) {
-			wp_enqueue_script( 'spotfix-admin', SPOTFIX_PLUGIN_URL . 'admin/js/spotfix-admin.js', array( 'jquery' ), SPOTFIX_VERSION, false );
+			$script = 'admin/js/spotfix-admin.js';
+			wp_enqueue_script( 'spotfix-admin', SPOTFIX_PLUGIN_URL . $script, array( 'jquery' ), filemtime( SPOTFIX_PLUGIN_DIR . $script ), false );
 			wp_localize_script( 'spotfix-admin', 'spotfixAdmin', array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce' => wp_create_nonce( 'spotfix_check_status' ),
 				'nonceCreateAccount' => wp_create_nonce( 'spotfix_create_account' ),
-				'nonceConfigureAccount' => wp_create_nonce( 'spotfix_configure_account' )
+				'setupError' => __( 'Spotfix setup failed. Please try again.', 'spotfix-content-review' ),
 			) );
 		}
 	}
@@ -98,12 +99,15 @@ class Spotfix_Admin {
 		}
 
 		// Check status when code is saved
+		$current_settings = get_option( 'spotfix_settings', array() );
 		if ( isset( $sanitized['code'] ) ) {
-			$status_check = Spotfix_Status_Checker::check_status( $sanitized['code'] );
+			$check_home_page = $sanitized['code'] === ( $current_settings['code'] ?? '' )
+				&& 'everyone' === ( $current_settings['visibility'] ?? 'everyone' )
+				&& 'everyone' === ( $sanitized['visibility'] ?? 'everyone' );
+			$status_check = Spotfix_Status_Checker::check_status( $sanitized['code'], $check_home_page );
 			$sanitized['status'] = $status_check['status'];
 			$sanitized['error'] = $status_check['error'];
 		} else {
-			$current_settings = get_option( 'spotfix_settings', array() );
 			$sanitized['status'] = isset( $current_settings['status'] ) ? $current_settings['status'] : 'offline';
 			$sanitized['error'] = isset( $current_settings['error'] ) ? $current_settings['error'] : '';
 		}
@@ -136,36 +140,25 @@ class Spotfix_Admin {
 			<p style="margin-bottom: 15px;">
 				<?php 
 				printf(
-					esc_html__( 'Click the button below to automatically obtain a widget code. By doing so, you will sign up for a doBoard account using your admin email, (%s).', 'spotfix-content-review' ),
+					/* translators: %s: WordPress administration email. */
+					esc_html__( 'Connect this site to doBoard using your WordPress administration email (%s).', 'spotfix-content-review' ),
 					'<strong>' . esc_html( $admin_email ) . '</strong>'
 				);
 				?>
 			</p>
-			<div style="display: flex; align-items: center; gap: 10px;">
-				<div id="spotfix-create-account-block">
-					<button type="button" id="spotfix-create-account" class="button button-primary">
-						<?php esc_html_e( 'Get the code', 'spotfix-content-review' ); ?>
-					</button>
-					<span id="spotfix-create-spinner" class="spinner" style="float: none; display: none;"></span>
-				</div>
-
-				<span id="spotfix-step-arrow-1" style="display: none;">→</span>
-
-				<div id="spotfix-verify-email-block" style="font-weight: 500; display: none;">
-					<?php esc_html_e( 'Verify Email', 'spotfix-content-review' ); ?>
-				</div>
-
-				<span id="spotfix-step-arrow-2" style="display: none;">→</span>
-
-				<div id="spotfix-configure-account-block" style="display: none;">
-					<button type="button" id="spotfix-configure-account" class="button button-secondary">
-						<?php esc_html_e( 'Configure Account', 'spotfix-content-review' ); ?>
-					</button>
-					<span id="spotfix-configure-spinner" class="spinner" style="float: none; display: none;"></span>
-				</div>
+			<div id="spotfix-existing-account" hidden>
+				<p>
+					<label for="spotfix-setup-password"><?php esc_html_e( 'CleanTalk or doBoard password', 'spotfix-content-review' ); ?></label>
+					<input type="password" id="spotfix-setup-password" autocomplete="current-password" aria-describedby="spotfix-setup-message">
+				</p>
 			</div>
-
-			<div id="spotfix-setup-message" style="margin-top: 10px;"></div>
+			<p>
+				<button type="button" id="spotfix-create-account" class="button button-primary">
+					<?php esc_html_e( 'Get the code', 'spotfix-content-review' ); ?>
+				</button>
+				<span id="spotfix-create-spinner" class="spinner" style="float: none;"></span>
+			</p>
+			<div id="spotfix-setup-message" aria-live="polite"></div>
 		</div>
 		<p class="description" style="margin-bottom: 10px;"><?php esc_html_e( 'Or paste your code manually:', 'spotfix-content-review' ); ?></p>
 		<?php endif; ?>
@@ -174,35 +167,20 @@ class Spotfix_Admin {
 		<?php if ( empty( $code ) ) : ?>
 			<div class="spotfix-instructions-section" style="margin-top: 20px; padding: 20px; background: #f9f9f9; border-left: 4px solid #2271b1;">
 				<h3 style="margin-top: 0;"><?php esc_html_e( 'What should I do next?', 'spotfix-content-review' ); ?></h3>
-				<ul style="list-style-type: disc; margin-left: 20px;">
-					<li><?php
-						echo wp_kses_post(
-							sprintf(
-								/* translators: %1$s: Link to doboard, %2$s: Link to signup */
-								__( 'Go to %1$s → Account → ANY_PROJECT → Settings → Spotfix. Don\'t have a doBoard account yet? %2$s', 'spotfix-content-review' ),
-								'<a href="https://doboard.com/?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction" target="_blank" rel="noopener noreferrer">doboard.com</a>',
-								'<a href="https://doboard.com/signup?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction" target="_blank" rel="noopener noreferrer">Signup here</a>'
-							)
-						);
-					?></li>
-					<li><?php esc_html_e( 'Copy the code and paste it into the area above.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Click Save settings.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'You should see the status "Spotfix is online." Congratulations!', 'spotfix-content-review' ); ?></li>
-					<li><?php
-						echo wp_kses_post(
-							sprintf(
-								/* translators: %s: Link to home page */
-								__( 'Go to the %s', 'spotfix-content-review' ),
-								'<a href="' . esc_url( home_url() ) . '" target="_blank" rel="noopener noreferrer">home page</a>'
-							)
-						);
-					?></li>
-					<li><?php esc_html_e( 'Select (mark) any text or image on the page.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Click the Review content button in the bottom-right corner.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Post your first spot!', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Find the task created from the spot in doboard.com → Account → ANY_PROJECT.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Done!', 'spotfix-content-review' ); ?></li>
-				</ul>
+				<ol>
+					<li><?php esc_html_e( 'Click Get the code under Automatic Setup.', 'spotfix-content-review' ); ?></li>
+					<li><?php esc_html_e( 'If prompted, enter your existing CleanTalk or doBoard password and click Get the code again.', 'spotfix-content-review' ); ?></li>
+				</ol>
+				<p><?php esc_html_e( 'Spotfix saves the widget code without waiting for email confirmation.', 'spotfix-content-review' ); ?></p>
+				<p><?php
+					echo wp_kses_post(
+						sprintf(
+							/* translators: %s: Link to doBoard. */
+							__( 'If you already have a project in %s, open its Settings → Spotfix and copy the widget code. Paste it into Frontend code above and click Save Settings.', 'spotfix-content-review' ),
+							'<a href="https://doboard.com/?utm_source=spotfix-pllugin&utm_medium=settings&utm_campaign=spotfix&utm_content=instruction" target="_blank" rel="noopener noreferrer">doBoard</a>'
+						)
+					);
+				?></p>
 			</div>
 		<?php endif; ?>
 		<?php
@@ -222,7 +200,11 @@ class Spotfix_Admin {
 		$account_id  = ! empty( $api_data['account_id'] ) ? $api_data['account_id'] : '';
 		$project_id  = ! empty( $api_data['project_id'] ) ? $api_data['project_id'] : '';
 		$user_token  = ! empty( $api_data['user_token'] ) ? $api_data['user_token'] : '';
-		$show_project_link = ( $status === 'online' && $account_id && $project_id && $user_token );
+		$show_project_link = ( $status === 'online' && $account_id && $project_id );
+		$project_url = 'https://app.doboard.com/' . (int) $account_id . '/projects/' . (int) $project_id;
+		if ( $user_token && empty( $api_data['registration_key'] ) ) {
+			$project_url = add_query_arg( 'user_token', $user_token, $project_url );
+		}
 		?>
 		<div class="spotfix-status-container">
 			<span class="spotfix-status-indicator status-<?php echo esc_attr( $status ); ?>">
@@ -234,29 +216,26 @@ class Spotfix_Admin {
 			<?php endif; ?>
 			<a href="#" class="spotfix-check-status-link" id="spotfix-check-status"><?php esc_html_e( 'Check Status', 'spotfix-content-review' ); ?></a>
 			<?php if ( $show_project_link ) : ?>
-				<a href="<?php echo esc_url( 'https://app.doboard.com/' . $account_id . '/projects/' . $project_id . '?user_token=' . $user_token ); ?>" class="spotfix-check-status-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Account & Project', 'spotfix-content-review' ); ?></a>
+				<a href="<?php echo esc_url( $project_url ); ?>" class="spotfix-check-status-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Account & Project', 'spotfix-content-review' ); ?></a>
 			<?php endif; ?>
 		</div>
 		<p class="description"><?php esc_html_e( 'If you use a caching plugin, please clear the site cache.', 'spotfix-content-review' ); ?></p>
 		<?php if ( ! empty( $code ) && $status === 'online' ) : ?>
 			<div class="spotfix-instructions-section" style="margin-top: 20px; padding: 20px; background: #f0f6fc; border-left: 4px solid #2271b1;">
 				<h3 style="margin-top: 0;"><?php esc_html_e( 'What should I do next?', 'spotfix-content-review' ); ?></h3>
-				<ul style="list-style-type: disc; margin-left: 20px;">
+				<ol>
 					<li><?php
 						echo wp_kses_post(
 							sprintf(
-								/* translators: %s: Link to home page */
-								__( 'Go to the %s', 'spotfix-content-review' ),
-								'<a href="' . esc_url( home_url() ) . '" target="_blank" rel="noopener noreferrer">home page</a>'
+								/* translators: %s: Link to the home page. */
+								__( 'Open your %s and select the text or image you want to report.', 'spotfix-content-review' ),
+								'<a href="' . esc_url( home_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'home page', 'spotfix-content-review' ) . '</a>'
 							)
 						);
 					?></li>
-					<li><?php esc_html_e( 'Select (mark) any text or image on the page.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Click the Review content button in the bottom-right corner.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Post your first spot!', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Find the task created from the spot in doboard.com → Account → ANY_PROJECT.', 'spotfix-content-review' ); ?></li>
-					<li><?php esc_html_e( 'Done!', 'spotfix-content-review' ); ?></li>
-				</ul>
+					<li><?php esc_html_e( 'Open the Spotfix widget. In Report an issue, add a description and submit your report. If the widget is visible to everyone, you can report as a guest.', 'spotfix-content-review' ); ?></li>
+					<li><?php esc_html_e( 'Check All spots in the widget and find the matching task in your doBoard project.', 'spotfix-content-review' ); ?></li>
+				</ol>
 			</div>
 		<?php endif; ?>
 		<?php
@@ -364,7 +343,7 @@ class Spotfix_Admin {
 		$settings = get_option( 'spotfix_settings', array() );
 		$code = isset( $settings['code'] ) ? $settings['code'] : '';
 
-		$status_check = Spotfix_Status_Checker::check_status( $code );
+		$status_check = Spotfix_Status_Checker::check_status( $code, 'everyone' === ( $settings['visibility'] ?? 'everyone' ) );
 
 		// Update settings with new status
 		$settings['status'] = $status_check['status'];
@@ -375,7 +354,7 @@ class Spotfix_Admin {
 	}
 
 	/**
-	 * AJAX handler for creating account.
+	 * AJAX handler for automatic setup.
 	 */
 	public function ajax_create_account() {
 		check_ajax_referer( 'spotfix_create_account', 'nonce' );
@@ -384,42 +363,25 @@ class Spotfix_Admin {
 			wp_send_json_error( array( 'error' => __( 'Unauthorized', 'spotfix-content-review' ) ) );
 		}
 
-		$result = Spotfix_API::create_account();
-
-		if ( $result['success'] ) {
-			wp_send_json_success( $result );
-		} else {
-			wp_send_json_error( $result );
-		}
-	}
-
-	/**
-	 * AJAX handler for configuring account.
-	 */
-	public function ajax_configure_account() {
-		check_ajax_referer( 'spotfix_configure_account', 'nonce' );
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'error' => __( 'Unauthorized', 'spotfix-content-review' ) ) );
+		// Passwords must be sent to doBoard exactly as entered and never saved in WordPress.
+		$password = isset( $_POST['password'] ) && is_string( $_POST['password'] ) ? wp_unslash( $_POST['password'] ) : '';
+		$result   = Spotfix_API::setup( $password );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array(
+				'code'  => $result->get_error_code(),
+				'error' => $result->get_error_message(),
+			) );
 		}
 
-		$result = Spotfix_API::configurate_account();
+		$settings     = get_option( 'spotfix_settings', array() );
+		$status_check = Spotfix_Status_Checker::check_status( $settings['code'] ?? '', 'everyone' === ( $settings['visibility'] ?? 'everyone' ) );
+		$settings['status'] = $status_check['status'];
+		$settings['error']  = $status_check['error'];
+		update_option( 'spotfix_settings', $settings );
 
-		if ( $result['success'] ) {
-			// Run status check after configuration
-			$settings = get_option( 'spotfix_settings', array() );
-			$code = isset( $settings['code'] ) ? $settings['code'] : '';
-			$status_check = Spotfix_Status_Checker::check_status( $code );
-
-			$settings['status'] = $status_check['status'];
-			$settings['error'] = $status_check['error'];
-			update_option( 'spotfix_settings', $settings );
-
-			// Return success and flag to reload page
-			wp_send_json_success( array_merge( $result, array( 'reload' => true ) ) );
-		} else {
-			wp_send_json_error( $result );
-		}
+		wp_send_json_success( array(
+			'message' => __( 'The Spotfix widget code has been saved.', 'spotfix-content-review' ),
+		) );
 	}
 
 	/**
